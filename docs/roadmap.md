@@ -1,266 +1,266 @@
-# План разработки YardBot v0.1
+# YardBot v0.1 Development Roadmap
 
-План построен так, чтобы каждый этап давал отдельный проверяемый результат и одновременно служил практикой по embedded C++.
+The roadmap is organized so that each stage produces an independently verifiable result while also providing practical embedded C++ experience.
 
-## Итоговая цель v0.1
+## Final Goal of v0.1
 
-Небольшая двухколёсная платформа должна:
+The small two-wheel platform must:
 
-- безопасно запускаться в состоянии `Idle`;
-- управлять скоростью и направлением двух моторов;
-- измерять движение по энкодерам;
-- выполнять простые команды движения;
-- показывать состояние через LED;
-- читать датчик расстояния и датчик дождя;
-- останавливаться при препятствии или критической ошибке;
-- выдавать диагностическую телеметрию;
-- восстанавливаться после перезагрузки только в безопасном состоянии.
+- start safely in the `Idle` state;
+- control the speed and direction of two motors;
+- measure motion using wheel encoders;
+- execute simple motion commands;
+- indicate its state through an LED;
+- read a distance sensor and a rain sensor;
+- stop when an obstacle or critical fault is detected;
+- provide diagnostic telemetry;
+- return from a reset only in a safe state.
 
-## Этап 0 — выбрать аппаратную основу
+## Stage 0 — Select the Hardware Foundation
 
-### Задачи
+### Tasks
 
-- выбрать небольшое двухколёсное шасси;
-- выбрать DC-моторы с квадратурными энкодерами;
-- узнать номинальное напряжение, рабочий и пусковой ток моторов;
-- подобрать драйвер моторов;
-- выбрать датчик расстояния;
-- выбрать датчик дождя;
-- определить аккумулятор и преобразователи питания;
-- подготовить предварительную схему подключения.
+- select a small two-wheel chassis;
+- select DC motors with quadrature encoders;
+- determine the motors' nominal voltage, operating current, and stall current;
+- select a suitable motor driver;
+- select a distance sensor;
+- select a rain sensor;
+- define the battery and power converters;
+- prepare a preliminary wiring diagram.
 
-### Результат
+### Result
 
-Создан документ с перечнем компонентов, характеристиками питания и pin mapping.
+A document containing the component list, power characteristics, and pin mapping.
 
-### Изучаем
+### Learning Topics
 
-- напряжение, ток и мощность;
-- GPIO с уровнями 3,3 В;
-- питание логической и силовой части;
-- назначение PWM, encoder input, ADC, UART и I²C.
+- voltage, current, and power;
+- 3.3 V GPIO logic levels;
+- logic and motor power domains;
+- PWM, encoder input, ADC, UART, and I²C roles.
 
-## Этап 1 — подготовить проект и инструменты
+## Stage 1 — Prepare the Project and Tooling
 
-### Задачи
+### Tasks
 
-- установить STM32CubeIDE;
-- создать проект для NUCLEO-F446RE;
-- настроить C++-компиляцию;
-- собрать и прошить минимальную программу;
-- запустить отладку через встроенный ST-LINK;
-- проверить точки останова и просмотр регистров;
-- настроить базовый вывод диагностических сообщений.
+- install STM32CubeIDE;
+- create a project for NUCLEO-F446RE;
+- configure C++ compilation;
+- build and flash a minimal application;
+- start a debug session through the onboard ST-LINK;
+- verify breakpoints and register inspection;
+- configure basic diagnostic output.
 
-### Результат
+### Result
 
-Плата прошивается из проекта, встроенный LED мигает, отладчик останавливает выполнение на breakpoint.
+The board can be flashed from the project, the onboard LED blinks, and the debugger stops at a breakpoint.
 
-### Изучаем
+### Learning Topics
 
-- структура STM32-проекта;
-- startup code и инициализация;
-- Flash и RAM;
-- компиляция, линковка и прошивка;
-- базовая работа с отладчиком.
+- STM32 project structure;
+- startup code and initialization;
+- Flash and RAM;
+- compilation, linking, and flashing;
+- basic debugger operation.
 
-## Этап 2 — состояния и LED-индикация
+## Stage 2 — System States and Status LED
 
-### Задачи
+### Tasks
 
-- реализовать состояния `Boot`, `Idle`, `Running` и `Fault`;
-- реализовать `StatusLed` без блокирующих задержек;
-- добавить переход `Boot → Idle`;
-- добавить тестовый переход в `Fault`;
-- запретить запуск моторов вне состояния `Running`.
+- implement the `Boot`, `Idle`, `Running`, and `Fault` states;
+- implement `StatusLed` without blocking delays;
+- add the `Boot → Idle` transition;
+- add a test transition into `Fault`;
+- prevent motor activation outside the `Running` state.
 
-### Результат
+### Result
 
-По LED однозначно определяется текущее состояние системы.
+The current system state can be determined unambiguously from the LED pattern.
 
-### Изучаем
+### Learning Topics
 
-- конечные автоматы;
-- неблокирующая работа со временем;
+- finite-state machines;
+- non-blocking time handling;
 - GPIO;
-- разделение интерфейса и реализации в C++.
+- separating C++ interface from implementation.
 
-## Этап 3 — управление одним мотором без обратной связи
+## Stage 3 — Control One Motor without Feedback
 
-### Задачи
+### Tasks
 
-- подключить драйвер и один мотор;
-- реализовать аппаратное включение и отключение драйвера;
-- реализовать направление вращения;
-- реализовать управление PWM;
-- проверить ограничение максимального duty cycle;
-- проверить немедленную остановку.
+- connect the motor driver and one motor;
+- implement hardware driver enable and disable;
+- implement direction control;
+- implement PWM control;
+- limit the maximum duty cycle;
+- verify immediate stopping.
 
-### Результат
+### Result
 
-Один мотор безопасно запускается, меняет скорость и направление, затем останавливается.
+One motor starts safely, changes speed and direction, and then stops.
 
-### Изучаем
+### Learning Topics
 
-- таймеры STM32;
+- STM32 timers;
 - PWM;
-- силовые драйверы;
-- интерфейс `MotorDriver`;
-- безопасные значения выходов при запуске.
+- power drivers;
+- the `MotorDriver` interface;
+- safe output values during startup.
 
-## Этап 4 — два мотора
+## Stage 4 — Control Two Motors
 
-### Задачи
+### Tasks
 
-- подключить второй мотор;
-- создать независимые объекты левого и правого мотора;
-- реализовать команды `Forward`, `Backward`, `TurnLeft`, `TurnRight` и `Stop`;
-- убрать блокирующие задержки из сценариев движения;
-- проверить работу сначала с вывешенными колёсами.
+- connect the second motor;
+- create independent left and right motor objects;
+- implement `Forward`, `Backward`, `TurnLeft`, `TurnRight`, and `Stop`;
+- remove blocking delays from motion scenarios;
+- test with the wheels lifted before placing the platform on a surface.
 
-### Результат
+### Result
 
-Платформа выполняет простые команды в разомкнутом контуре.
+The platform executes basic commands in an open-loop configuration.
 
-### Изучаем
+### Learning Topics
 
-- композиция объектов;
-- повторное использование драйверов;
-- синхронизация действий;
-- ограничения управления без обратной связи.
+- object composition;
+- driver reuse;
+- action coordination;
+- limitations of control without feedback.
 
-## Этап 5 — энкодеры и измерение скорости
+## Stage 5 — Encoders and Speed Measurement
 
-### Задачи
+### Tasks
 
-- подключить энкодеры обоих моторов;
-- настроить аппаратные таймеры в encoder mode либо входные прерывания;
-- определить знак направления;
-- преобразовать импульсы в обороты и линейную скорость;
-- обработать переполнение счётчиков;
-- вывести значения в диагностику.
+- connect both motor encoders;
+- configure hardware timers in encoder mode or use input interrupts;
+- determine the direction sign;
+- convert pulses into revolutions and linear speed;
+- handle counter overflow;
+- publish the values through diagnostics.
 
-### Результат
+### Result
 
-Для каждого колеса отображаются направление, количество импульсов и измеренная скорость.
+Direction, pulse count, and measured speed are available for each wheel.
 
-### Изучаем
+### Learning Topics
 
-- прерывания;
-- encoder mode таймеров;
-- атомарный доступ к данным;
-- работа со временем и единицами измерения;
-- фильтрация измерений.
+- interrupts;
+- timer encoder mode;
+- atomic data access;
+- time and units of measurement;
+- measurement filtering.
 
-## Этап 6 — замкнутый контур скорости
+## Stage 6 — Closed-Loop Wheel Speed Control
 
-### Задачи
+### Tasks
 
-- реализовать отдельный `WheelSpeedController` для каждого колеса;
-- начать с PI-регулятора;
-- задать период управления через аппаратный таймер;
-- ограничить управляющий сигнал;
-- добавить защиту от integral windup;
-- настроить коэффициенты;
-- проверить движение по прямой.
+- implement an independent `WheelSpeedController` for each wheel;
+- start with a PI controller;
+- define the control period using a hardware timer;
+- limit the control output;
+- add integral anti-windup;
+- tune the controller coefficients;
+- verify straight-line motion.
 
-### Результат
+### Result
 
-Оба колеса поддерживают заданную скорость при умеренном изменении нагрузки.
+Both wheels maintain their target speed under moderate load changes.
 
-### Изучаем
+### Learning Topics
 
-- обратная связь;
-- дискретный PI/PID-регулятор;
-- фиксированный период вычислений;
-- числовые ограничения embedded-систем;
-- тестирование алгоритма отдельно от железа.
+- feedback control;
+- discrete PI/PID control;
+- fixed-period calculations;
+- numeric constraints in embedded systems;
+- testing algorithms independently from hardware.
 
-## Этап 7 — датчики
+## Stage 7 — Sensors
 
-### Задачи
+### Tasks
 
-- подключить датчик расстояния;
-- подключить датчик дождя;
-- реализовать неблокирующее чтение;
-- проверить диапазоны и ошибки измерений;
-- добавить фильтрацию;
-- публиковать значения в диагностике;
-- останавливать движение при близком препятствии.
+- connect a distance sensor;
+- connect a rain sensor;
+- implement non-blocking acquisition;
+- validate measurement ranges and errors;
+- add filtering;
+- publish measurements through diagnostics;
+- stop motion when a nearby obstacle is detected.
 
-### Результат
+### Result
 
-Робот видит препятствие перед собой, сообщает состояние дождя и безопасно останавливается.
+The robot detects an obstacle in front of it, reports the rain state, and stops safely.
 
-### Изучаем
+### Learning Topics
 
-- I²C, GPIO или ADC в зависимости от выбранных датчиков;
-- тайм-ауты;
-- валидация данных;
-- фильтрация и диагностика неисправностей.
+- I²C, GPIO, or ADC depending on the selected sensors;
+- timeouts;
+- data validation;
+- filtering and peripheral fault diagnostics.
 
-## Этап 8 — безопасность и устойчивость
+## Stage 8 — Safety and Robustness
 
-### Задачи
+### Tasks
 
-- добавить `FaultManager`;
-- настроить независимый watchdog;
-- контролировать выполнение периодического контура;
-- реализовать единый путь аварийной остановки;
-- проверить запуск после сброса;
-- проверить отключение датчиков во время работы;
-- проверить зависание прикладного цикла;
-- описать коды ошибок.
+- add `FaultManager`;
+- configure an independent watchdog;
+- monitor periodic control-loop execution;
+- implement a single emergency-stop path;
+- verify behavior after reset;
+- disconnect sensors during operation;
+- simulate an application-loop hang;
+- document fault codes.
 
-### Результат
+### Result
 
-Для каждого смоделированного критического отказа моторы переходят в безопасное состояние.
+For every simulated critical failure, the motors transition to a safe state.
 
-### Изучаем
+### Learning Topics
 
-- watchdog;
-- fail-safe поведение;
-- обработка аппаратных и программных ошибок;
-- журналирование причин сброса;
-- проектирование негативных сценариев.
+- watchdog operation;
+- fail-safe behavior;
+- hardware and software fault handling;
+- reset-cause diagnostics;
+- negative-scenario design.
 
-## Этап 9 — демонстрация v0.1
+## Stage 9 — v0.1 Demonstration
 
-### Демонстрационный сценарий
+### Demonstration Scenario
 
-1. Плата запускается и выполняет самопроверку.
-2. LED показывает состояние `Idle`.
-3. После команды платформа переходит в `Running`.
-4. Робот проезжает заданный отрезок и выполняет поворот.
-5. Скорость обоих колёс контролируется по энкодерам.
-6. При обнаружении препятствия робот останавливается.
-7. Датчик дождя отображается в телеметрии.
-8. Искусственно созданная ошибка переводит систему в `Fault`.
-9. В `Fault` драйвер моторов аппаратно отключён.
+1. The board starts and performs its self-test.
+2. The status LED indicates `Idle`.
+3. After receiving a command, the platform enters `Running`.
+4. The robot travels a defined distance and performs a turn.
+5. Both wheel speeds are controlled using encoder feedback.
+6. The robot stops when an obstacle is detected.
+7. Rain-sensor state is visible in telemetry.
+8. An injected fault transitions the system into `Fault`.
+9. In `Fault`, the motor driver is disabled in hardware.
 
-## Definition of Done для v0.1
+## Definition of Done for v0.1
 
-Версия считается завершённой, когда:
+The version is complete when:
 
-- проект воспроизводимо собирается из чистого checkout;
-- прошивка не использует динамическое выделение памяти после запуска;
-- нет блокирующих задержек в рабочей логике;
-- моторы отключены во время загрузки и при любой критической ошибке;
-- два энкодера дают стабильные показания;
-- два колеса управляются с обратной связью;
-- реализована LED-индикация состояний;
-- подключены датчик расстояния и датчик дождя;
-- watchdog проверен искусственным зависанием;
-- основной демонстрационный сценарий выполняется повторяемо;
-- схема подключения и команды сборки задокументированы.
+- the project builds reproducibly from a clean checkout;
+- the firmware performs no dynamic memory allocation after startup;
+- the runtime logic contains no blocking delays;
+- the motors are disabled during boot and after any critical fault;
+- both encoders provide stable readings;
+- both wheels use closed-loop speed control;
+- system states are represented through status LED patterns;
+- a distance sensor and a rain sensor are integrated;
+- the watchdog is verified by an injected hang;
+- the main demonstration scenario runs repeatedly;
+- the wiring diagram and build instructions are documented.
 
-## Решения, которые ещё нужно принять
+## Decisions Still Required
 
-Перед покупкой силовых компонентов нужно определить:
+The following must be determined before purchasing power components:
 
-1. Размер и примерную массу учебной платформы.
-2. Диаметр колёс и желаемую скорость.
-3. Напряжение и пусковой ток моторов.
-4. Требуемое время работы от аккумулятора.
-5. Модели датчика расстояния и датчика дождя.
-6. Формат первой схемы подключения.
+1. The educational platform's approximate size and mass.
+2. Wheel diameter and desired speed.
+3. Motor voltage and stall current.
+4. Required battery runtime.
+5. Distance-sensor and rain-sensor models.
+6. The format of the first wiring diagram.
