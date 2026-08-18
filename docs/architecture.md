@@ -1,127 +1,127 @@
-# Архитектура YardBot v0.1
+# YardBot v0.1 Architecture
 
-**Статус:** принято для реализации  
-**Дата:** 2026-08-18  
-**Целевая плата:** NUCLEO-F446RE  
-**Язык прикладного кода:** C++
+**Status:** Accepted for implementation  
+**Date:** 2026-08-18  
+**Target board:** NUCLEO-F446RE  
+**Application language:** C++
 
-## 1. Назначение версии
+## 1. Purpose
 
-YardBot v0.1 — небольшая учебная колесная платформа на одном микроконтроллере. Эта версия должна дать практический опыт embedded-разработки на C++ и создать надёжную основу для следующих версий робота.
+YardBot v0.1 is a small educational wheeled platform based on a single microcontroller. This version is intended to provide practical embedded C++ experience and establish a reliable foundation for later versions of the robot.
 
-Основные функции:
+Primary capabilities:
 
-- управление двумя DC-моторами;
-- чтение энкодеров колёс;
-- управление светодиодной индикацией;
-- чтение простых датчиков;
-- контроль ошибок и безопасная остановка;
-- вывод диагностической информации во время разработки.
+- control two DC motors;
+- read wheel encoders;
+- drive status LEDs;
+- read simple sensors;
+- detect faults and stop safely;
+- provide diagnostic output during development.
 
-## 2. Что не входит в v0.1
+## 2. Out of Scope for v0.1
 
-В этой версии намеренно отсутствуют:
+The following features are intentionally excluded:
 
-- камера и распознавание объектов;
-- построение карты и запоминание маршрутов;
+- camera input and object recognition;
+- mapping and route memory;
 - Raspberry Pi;
-- Wi-Fi, Bluetooth и облачные отчёты;
-- ROS 2 и micro-ROS;
-- отдельные контроллеры связи и питания;
-- полноценное уличное и влагозащищённое исполнение.
+- Wi-Fi, Bluetooth, and cloud reporting;
+- ROS 2 and micro-ROS;
+- dedicated connectivity and power controllers;
+- production-grade outdoor and weatherproof construction.
 
-Эти возможности будут добавляться после стабилизации базового управления движением.
+These capabilities will be introduced only after basic motion control is stable.
 
-## 3. Аппаратные компоненты
+## 3. Hardware Components
 
-| Компонент | Назначение | Состояние выбора |
+| Component | Purpose | Selection Status |
 |---|---|---|
-| NUCLEO-F446RE | Основной контроллер | Выбрано |
-| Колёсная платформа | Небольшой учебный прототип | Требуется выбрать |
-| 2 DC-мотора с энкодерами | Движение и обратная связь | Требуется выбрать |
-| Драйвер моторов | Питание и управление моторами | Выбирается после моторов |
-| Status LED | Состояния Boot, Idle, Running и Fault | Встроенный LED, затем внешний |
-| Датчик расстояния | Обнаружение препятствий | Требуется выбрать |
-| Датчик дождя | Определение влаги/дождя | Требуется выбрать |
-| Аккумулятор и DC/DC | Питание логики и моторов | Выбирается после моторов |
+| NUCLEO-F446RE | Main controller | Selected |
+| Wheeled platform | Small educational prototype | To be selected |
+| 2 DC motors with encoders | Motion and feedback | To be selected |
+| Motor driver | Motor power and control | Selected after the motors |
+| Status LED | Indicate Boot, Idle, Running, and Fault | Onboard LED first, external later |
+| Distance sensor | Obstacle detection | To be selected |
+| Rain sensor | Moisture/rain detection | To be selected |
+| Battery and DC/DC converters | Logic and motor power | Selected after the motors |
 
-Драйвер моторов нельзя выбирать только по рабочему напряжению. Он должен выдерживать пусковой ток выбранных моторов с запасом.
+A motor driver must not be selected only by nominal operating voltage. It must tolerate the selected motors' stall current with an appropriate safety margin.
 
-Питание моторов не должно проходить через Nucleo. Силовая и логическая части получают питание от отдельных линий преобразования с общей землёй. В силовой цепи должны быть предусмотрены предохранитель и возможность аппаратно отключить моторы.
+The motors must not be powered through the Nucleo board. The power and logic domains must use separate regulated supply paths with a common ground. The power circuit must include a fuse and a way to disconnect the motors in hardware.
 
-## 4. Общая схема
+## 4. High-Level Design
 
 ```mermaid
 flowchart TD
-    APP["SystemController<br/>состояние робота"] --> MOTION["MotionController<br/>скорость и направление"]
-    MOTION --> CONTROL["Wheel controllers<br/>обратная связь энкодеров"]
-    CONTROL --> HW["Motor driver<br/>моторы и энкодеры"]
-    APP --> IO["Датчики, LED<br/>диагностика и безопасность"]
+    APP["SystemController<br/>robot state"] --> MOTION["MotionController<br/>speed and direction"]
+    MOTION --> CONTROL["Wheel controllers<br/>encoder feedback"]
+    CONTROL --> HW["Motor driver<br/>motors and encoders"]
+    APP --> IO["Sensors, status LED<br/>diagnostics and safety"]
 ```
 
-## 5. Программная архитектура
+## 5. Software Architecture
 
-Прошивка делится на небольшие модули с одной ответственностью.
+The firmware is divided into small modules with one clear responsibility each.
 
-| Модуль | Ответственность |
+| Module | Responsibility |
 |---|---|
-| `SystemController` | Состояние всей системы и переходы между режимами |
-| `MotionController` | Высокоуровневые команды движения |
-| `WheelSpeedController` | Поддержание скорости отдельного колеса |
-| `MotorDriver` | PWM, направление и аппаратное отключение мотора |
-| `Encoder` | Подсчёт импульсов, направление и вычисление скорости |
-| `SensorManager` | Чтение и проверка датчиков |
-| `StatusLed` | Визуальное отображение состояния |
-| `FaultManager` | Регистрация ошибок и перевод системы в безопасное состояние |
-| `Diagnostics` | Текстовая телеметрия и отладочная информация |
-| `Stm32Platform` | Адаптеры между прикладным C++ и STM32 HAL |
+| `SystemController` | System state and state transitions |
+| `MotionController` | High-level motion commands |
+| `WheelSpeedController` | Maintain the speed of one wheel |
+| `MotorDriver` | PWM, direction, and hardware motor disable |
+| `Encoder` | Pulse counting, direction, and speed estimation |
+| `SensorManager` | Sensor acquisition and validation |
+| `StatusLed` | Visual system-state indication |
+| `FaultManager` | Fault registration and transition to a safe state |
+| `Diagnostics` | Text telemetry and debug information |
+| `Stm32Platform` | Adapters between application C++ and STM32 HAL |
 
-Прикладная логика не должна напрямую обращаться к регистрам или глобальным объектам STM32 HAL. Аппаратно-зависимый код изолируется в драйверах и адаптерах платформы.
+Application logic must not access STM32 registers or global HAL handles directly. Hardware-dependent code is isolated inside drivers and platform adapters.
 
-## 6. Модель выполнения
+## 6. Execution Model
 
-Для v0.1 используется простая архитектура без RTOS:
+YardBot v0.1 uses a simple architecture without an RTOS:
 
-- основной цикл обрабатывает состояния, датчики и диагностику;
-- аппаратный таймер задаёт период контура управления моторами;
-- прерывания энкодеров только фиксируют минимально необходимые данные;
-- тяжёлая обработка не выполняется внутри ISR;
-- начальная частота контура скорости — 100 Гц и остаётся настраиваемой;
-- динамическое выделение памяти после запуска не используется.
+- the main loop processes system state, sensors, and diagnostics;
+- a hardware timer defines the motor-control period;
+- encoder interrupts capture only the minimum required data;
+- expensive processing is not performed inside an ISR;
+- the initial wheel-speed control frequency is 100 Hz and remains configurable;
+- dynamic memory allocation is not used after startup.
 
-FreeRTOS рассматривается только тогда, когда событийный цикл станет объективно недостаточным.
+FreeRTOS will be considered only when the event loop becomes objectively insufficient.
 
-## 7. Состояния системы
+## 7. System States
 
-| Состояние | Значение |
+| State | Meaning |
 |---|---|
-| `Boot` | Инициализация периферии и самопроверка |
-| `Idle` | Система исправна, моторы отключены |
-| `Running` | Выполняется команда движения |
-| `Fault` | Обнаружена ошибка, моторы аппаратно отключены |
+| `Boot` | Peripheral initialization and self-test |
+| `Idle` | System is healthy and motors are disabled |
+| `Running` | A motion command is being executed |
+| `Fault` | A fault was detected and motors are disabled in hardware |
 
-Предварительная LED-индикация:
+Preliminary status LED patterns:
 
-- `Boot` — частое мигание;
-- `Idle` — редкое мигание;
-- `Running` — постоянное свечение;
-- `Fault` — серия коротких импульсов.
+- `Boot` — rapid blinking;
+- `Idle` — slow blinking;
+- `Running` — continuously on;
+- `Fault` — a repeating sequence of short pulses.
 
-Точные шаблоны будут закреплены во время реализации `StatusLed`.
+The exact patterns will be finalized while implementing `StatusLed`.
 
-## 8. Правила безопасности
+## 8. Safety Rules
 
-Следующие правила являются обязательными:
+The following rules are mandatory:
 
-1. После запуска моторы всегда отключены.
-2. Неизвестное состояние интерпретируется как ошибка.
-3. При критической ошибке PWM сбрасывается и выход enable драйвера отключается.
-4. Переполнение, некорректные показания датчика или потеря управляющего тика не должны приводить к неконтролируемому движению.
-5. Watchdog добавляется до завершения v0.1.
-6. Проверка моторов сначала выполняется с вывешенными колёсами.
-7. Для силовых тестов должна быть доступна физическая кнопка отключения питания моторов.
+1. Motors are always disabled after startup.
+2. An unknown state is treated as a fault.
+3. A critical fault resets PWM and disables the motor driver's enable output.
+4. An overflow, invalid sensor reading, or missing control tick must not cause uncontrolled motion.
+5. A watchdog must be implemented before v0.1 is complete.
+6. Initial motor tests are performed with the wheels lifted off the surface.
+7. A physical motor-power disconnect must be accessible during power tests.
 
-## 9. Планируемая структура репозитория
+## 9. Planned Repository Structure
 
 ```text
 YardBot/
@@ -139,12 +139,12 @@ YardBot/
 └── README.md
 ```
 
-Фактические каталоги прошивки будут созданы при инициализации STM32-проекта. Сгенерированный код STM32Cube должен быть отделён от прикладной логики, насколько это позволяет выбранный шаблон проекта.
+The actual firmware directories will be created when the STM32 project is initialized. STM32Cube-generated code must be separated from application logic as far as the selected project template allows.
 
-## 10. Направление следующих версий
+## 10. Direction of Future Versions
 
-- **v0.2:** Raspberry Pi, камера и высокоуровневая навигация;
-- **v0.3:** отдельный контроллер связи на ESP32-S3;
-- **v0.4:** при необходимости отдельный Safety/Power Controller.
+- **v0.2:** Raspberry Pi, camera, and high-level navigation;
+- **v0.3:** a dedicated ESP32-S3 connectivity controller;
+- **v0.4:** an optional dedicated safety and power controller.
 
-Интерфейс движения v0.1 проектируется так, чтобы позднее принимать команды вида `SetVelocity`, `Stop` и `EmergencyStop` от навигационного компьютера без переписывания низкоуровневого управления моторами.
+The v0.1 motion interface will be designed so that it can later accept commands such as `SetVelocity`, `Stop`, and `EmergencyStop` from the navigation computer without rewriting low-level motor control.
