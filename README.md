@@ -1,31 +1,31 @@
 # YardBot
 
-YardBot — учебный проект автономного робота для работы на территории. Проект развивается поэтапно: от управления небольшой колёсной платформой на STM32 до компьютерного зрения, навигации и сетевой телеметрии.
+YardBot is a learning project for building an autonomous outdoor robot. The project will evolve incrementally: from controlling a small wheeled platform with an STM32 to computer vision, navigation, and network telemetry.
 
-## Текущая версия: YardBot v0.1
+## Current Version: YardBot v0.1
 
-Первая версия использует только **NUCLEO-F446RE** и посвящена основам embedded C++:
+The first version uses only a **NUCLEO-F446RE** and focuses on embedded C++ fundamentals:
 
-- управление двумя DC-моторами;
-- чтение энкодеров колёс;
-- управление LED-индикацией;
-- подключение простых датчиков;
-- диагностика ошибок;
-- безопасная остановка.
+- controlling two DC motors;
+- reading wheel encoders;
+- driving status LEDs;
+- integrating simple sensors;
+- fault diagnostics;
+- fail-safe stopping.
 
-Камера, Raspberry Pi, Wi-Fi, ROS 2 и дополнительные контроллеры не входят в v0.1. Они будут добавляться после стабилизации управления движением.
+A camera, Raspberry Pi, Wi-Fi, ROS 2, and additional controllers are intentionally excluded from v0.1. They will be introduced after the motion-control foundation is stable.
 
-## Документация
+## Documentation
 
-- [Архитектура YardBot v0.1](docs/architecture.md)
-- [План разработки YardBot v0.1](docs/roadmap.md)
+- [YardBot v0.1 Architecture](docs/architecture.md)
+- [YardBot v0.1 Development Roadmap](docs/roadmap.md)
 
-## Текущее состояние
+## Current Status
 
-Архитектура и roadmap v0.1 определены. Следующий шаг — выбрать небольшую колёсную платформу, моторы с энкодерами и подходящий драйвер моторов.
+The v0.1 architecture and development roadmap are defined. The next step is to select a small wheeled platform, motors with encoders, and a motor driver sized for those motors.
 
-## Будущие версии
+## Planned Versions
 
-- **v0.2:** Raspberry Pi, камера и высокоуровневая навигация;
-- **v0.3:** отдельный контроллер связи на ESP32-S3;
-- **v0.4:** при необходимости отдельный Safety/Power Controller.
+- **v0.2:** Raspberry Pi, camera, and high-level navigation;
+- **v0.3:** a dedicated ESP32-S3 connectivity controller;
+- **v0.4:** an optional dedicated safety and power controller.
