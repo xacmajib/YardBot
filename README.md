@@ -30,3 +30,7 @@ The v0.1 architecture and development roadmap are defined. The next step is to s
 - **v0.2:** Raspberry Pi, camera, and high-level navigation;
 - **v0.3:** a dedicated ESP32-S3 connectivity controller;
 - **v0.4:** an optional dedicated safety and power controller.
+
+## Presentation Website
+
+The interactive project presentation is available in [website/](website/README.md), including local preview instructions and a link to the hosted preview.
