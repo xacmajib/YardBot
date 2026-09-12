@@ -10,6 +10,8 @@ Communication peripherals turn bytes into electrical signals and reconstruct rec
 | SPI | SCK, MOSI, MISO, chip select | Controller supplies a clock | Sensors and external memory |
 | I²C | SCL, SDA, with pull-ups | Controller supplies clock; stretching may occur | Addressed sensors on a shared bus |
 
+For step-by-step theory, examples, Q&A, and exercises, continue with the dedicated [UART](uart.md) and [I²C](i2c.md) guides.
+
 ## UART
 
 UART is asynchronous: there is no shared clock wire. Both ends agree on baud rate, data bits, parity, and stop bits. Connect one endpoint's TX to the other's RX and use compatible voltage levels and a common reference ground.
