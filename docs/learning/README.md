@@ -11,12 +11,16 @@ These notes introduce the hardware inside a microcontroller using YardBot v0.1 a
 | [Buses](buses.md) | How do the CPU, memory, and peripherals exchange data? | Register access and DMA |
 | [Timers](timers.md) | How does hardware measure and generate timing? | PWM, encoders, and control ticks |
 | [Communication peripherals](communication-peripherals.md) | How does the MCU exchange digital messages? | UART diagnostics and SPI/I²C sensors |
+| [UART](uart.md) | How do timed electrical bits become a stream of bytes? | Diagnostic console, buffering, and command parsing |
+| [I²C](i2c.md) | How do addressed sensors share two signal wires? | Sensor transactions, pull-ups, and bounded error handling |
 | [Analog peripherals](analog-peripherals.md) | How do voltages become numbers and back again? | Sensor and battery measurements |
 | [Interrupt controller](interrupt-controller.md) | How does the CPU respond to hardware events? | Timely control and acquisition |
 | [Clock-control hardware](clock-control-hardware.md) | What determines how fast hardware runs? | Peripheral timing and initialization |
 | [Watchdogs and system peripherals](watchdogs-and-system-peripherals.md) | How does the system detect trouble and recover? | Fault handling and safe restart |
 
 For a first pass, read Flash, RAM, buses, clocks, timers, interrupts, communications, analog, then watchdogs. Each guide includes an exercise and questions to check understanding. Hardware exercises are planned learning activities, not reports of completed tests. Start with the Nucleo alone; keep motor power disconnected during these introductory experiments.
+
+For deeper communication study, read the overview, then UART, then I²C. The dedicated guides include theory, examples, Q&A, and self-check exercises. Complete the first UART terminal exercise before adding a real I²C sensor.
 
 ## How to use the hardware documentation
 
