@@ -1,5 +1,4 @@
 {
-    "cmake.sourceDirectory": "${workspaceFolder}/project/YardBotSTM32",
     "cmake.cmakePath": "cube-cmake",
     "cmake.configureArgs": [
         "-DCMAKE_COMMAND=cube-cmake"
