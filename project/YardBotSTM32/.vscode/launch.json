@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "STM32: Debug YardBot",
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "STM32: Build Debug",
+            "runEntry": "main",
+            "deviceName": "STM32F446RET6",
+            "deviceCore": "Cortex-M4",
+            "gdb": "${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gdb.exe",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/build/Debug/YardBotSTM32.elf"
+                }
+            ]
+        },
+        {
+            "name": "Tests: Debug SystemController",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/tests/system_controller_tests.exe",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Tests: Build",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        }
+    ]
+}

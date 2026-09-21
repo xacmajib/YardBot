@@ -24,6 +24,8 @@
 #include "usart.h"
 #include "gpio.h"
 
+#include "../Platform/RobotApp.h"
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -103,10 +105,13 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+
+  RobotApp_Initialize();
+
   while (1)
   {
     /* USER CODE END WHILE */
-
+    RobotApp_Run();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
