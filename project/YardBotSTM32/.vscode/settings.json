@@ -1,4 +1,9 @@
 {
+    "editor.formatOnSave": true,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+
     "cmake.sourceDirectory": "${workspaceFolder}",
     "cmake.cmakePath": "cube-cmake",
     "cmake.preferredGenerators": [
