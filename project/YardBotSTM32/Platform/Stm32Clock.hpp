@@ -6,6 +6,7 @@
 namespace Platform
 {
 
+// Stm32Clock.hpp is a header file that defines the Stm32Clock class, which implements the IClock interface for the STM32 platform.
 class Stm32Clock final : public IClock
 {
 public:

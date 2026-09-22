@@ -10,9 +10,9 @@ Platform::Robot& robot()
 }
 }
 
-extern "C" bool RobotApp_Initialize()
+extern "C" void RobotApp_Initialize()
 {
-    return robot().initialize();
+    robot().initialize();
 }
 
 extern "C" void RobotApp_Run()

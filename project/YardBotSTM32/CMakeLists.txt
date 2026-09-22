@@ -52,12 +52,14 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Platform/Stm32LedController.cpp
     Platform/SystemController.cpp
     Platform/RobotApp.cpp
+    Platform/Telemetry/Stm32Diagnostics.cpp
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Platform
     ${CMAKE_CURRENT_SOURCE_DIR}/Platform/IOAdapter
+     ${CMAKE_CURRENT_SOURCE_DIR}/Platform/Telemetry
 )
 
 # Add project symbols (macros)

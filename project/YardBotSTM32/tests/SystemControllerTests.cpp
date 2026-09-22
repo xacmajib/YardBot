@@ -61,7 +61,7 @@ void defaultStateIsBoot()
 {
     FakeLedController led;
     FakeClock clock;
-    Platform::SystemController controller{led, clock};
+    Platform::SystemController controller{led};
 
     EXPECT(controller.getState() == Platform::SystemState::Boot);
 }
@@ -70,7 +70,7 @@ void stateCanBeChanged()
 {
     FakeLedController led;
     FakeClock clock;
-    Platform::SystemController controller{led, clock};
+    Platform::SystemController controller{led};
 
     controller.setState(Platform::SystemState::Running);
 
@@ -82,9 +82,9 @@ void bootStateUpdatesLedWithBootInterval()
     FakeLedController led;
     FakeClock clock;
     clock.nowMs = 1234;
-    Platform::SystemController controller{led, clock, Platform::SystemState::Boot};
+    Platform::SystemController controller{led, Platform::SystemState::Boot};
 
-    controller.update();
+    controller.update(clock.milliseconds());
 
     EXPECT(led.updateCount == 1);
     EXPECT(led.lastNowMs == 1234);
@@ -96,9 +96,9 @@ void idleStateUpdatesLedWithIdleInterval()
     FakeLedController led;
     FakeClock clock;
     clock.nowMs = 4321;
-    Platform::SystemController controller{led, clock, Platform::SystemState::Idle};
+    Platform::SystemController controller{led, Platform::SystemState::Idle};
 
-    controller.update();
+    controller.update(clock.milliseconds());
 
     EXPECT(led.updateCount == 1);
     EXPECT(led.lastNowMs == 4321);
@@ -109,11 +109,11 @@ void inactiveStatesDoNotUpdateLed()
 {
     FakeLedController led;
     FakeClock clock;
-    Platform::SystemController controller{led, clock, Platform::SystemState::Running};
+    Platform::SystemController controller{led, Platform::SystemState::Running};
 
-    controller.update();
+    controller.update(clock.milliseconds());
     controller.setState(Platform::SystemState::Error);
-    controller.update();
+    controller.update(clock.milliseconds());
 
     EXPECT(led.updateCount == 0);
 }

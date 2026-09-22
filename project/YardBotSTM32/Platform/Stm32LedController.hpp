@@ -9,6 +9,7 @@ namespace Platform
         class DigitalOutputAdapter;
     }
 
+// Stm32LedController.hpp is a header file that defines the Stm32LedController class, which is responsible for controlling an LED on the STM32 platform.
 class Stm32LedController : public ILedController
 {
 public:
