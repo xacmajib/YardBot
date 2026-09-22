@@ -55,12 +55,11 @@ namespace Platform
         {
             case SystemState::Boot:
                 // Handle boot state
-                _statusLedController.update(currentTimeMs, BOOT_DURATION_MS);
-                //HAL_Delay(SystemController::BOOT_DURATION_MS);
+                _statusLedController.update(currentTimeMs, BOOT_LED_TOGGLE_INTERVAL_MS);
                 break;
             case SystemState::Idle:
                 // Handle idle state
-                _statusLedController.update(currentTimeMs, IDLE_DURATION_MS);
+                _statusLedController.update(currentTimeMs, IDLE_LED_TOGGLE_INTERVAL_MS);
                 break;
             case SystemState::Running:
                 // Handle running state

@@ -21,8 +21,8 @@ enum class SystemState
 class SystemController
 {
 public:
-    static constexpr std::uint32_t BOOT_DURATION_MS{200};
-    static constexpr std::uint32_t IDLE_DURATION_MS{1000};
+    static constexpr std::uint32_t BOOT_LED_TOGGLE_INTERVAL_MS{200};
+    static constexpr std::uint32_t IDLE_LED_TOGGLE_INTERVAL_MS{1000};
 
     explicit SystemController(ILedController& statusLedController, 
                               Telemetry::IDiagnostics& diagnostics,

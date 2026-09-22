@@ -25,8 +25,6 @@ namespace Platform
     void Robot::initialize() noexcept
     {
         _bootStartedAtMs = _clock.milliseconds();
-        _systemController.setState(SystemState::Boot);
-
         _startupSucceeded = _initializeComponents() && _runStartupChecks();
     }
 
@@ -54,7 +52,7 @@ namespace Platform
         {
             _updateInitialization(currentTimeMs);
 
-            if (_startupSucceeded)
+            if (!_startupSucceeded)
             {
                 _systemController.setState(SystemState::Error);
             }
