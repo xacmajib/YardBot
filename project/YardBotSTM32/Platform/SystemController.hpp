@@ -12,6 +12,7 @@ namespace Platform
     
 enum class SystemState
 {
+    Undefined,
     Boot,
     Idle,
     Running,
@@ -26,7 +27,7 @@ public:
 
     explicit SystemController(ILedController& statusLedController, 
                               Telemetry::IDiagnostics& diagnostics,
-                              SystemState initialState = SystemState::Boot);
+                              SystemState initialState = SystemState::Undefined);
     ~SystemController() = default;
 
     void update(std::uint32_t currentTimeMs);

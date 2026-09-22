@@ -6,6 +6,9 @@ namespace {
     {
         switch (state)
         {
+            case Platform::SystemState::Undefined:
+                diagnostics.logInfo("System is in Undefined state.");
+                break;
             case Platform::SystemState::Boot:
                 diagnostics.logInfo("System is in Boot state.");
                 break;
@@ -68,6 +71,8 @@ namespace Platform
             case SystemState::Error:
                 // Handle error state
                 //_statusLedController->update(currentTimeMs);
+                break;
+            default:
                 break;
         }
     }
