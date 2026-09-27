@@ -69,10 +69,46 @@ The board can be flashed from the project, the onboard LED blinks, and the debug
 ### Tasks
 
 - implement the `Boot`, `Idle`, `Running`, and `Fault` states;
-- implement `StatusLed` without blocking delays;
+- implement the status LED modes defined below without blocking delays;
 - add the `Boot → Idle` transition;
 - add a test transition into `Fault`;
 - prevent motor activation outside the `Running` state.
+
+### Status LED Modes
+
+The onboard LD2 LED on PA5 is active high. The following timings are the
+required Stage 2 behavior, not illustrative values:
+
+| System state | LED pattern | Repeating period |
+|---|---|---|
+| `Boot` | 200 ms on, then 200 ms off | 400 ms |
+| `Idle` | 100 ms on, then 1,900 ms off | 2,000 ms |
+| `Running` | Continuously on | Not applicable |
+| `Fault` | Three short flashes: 100 ms on / 100 ms off, 100 ms on / 100 ms off, 100 ms on / 1,000 ms off | 1,500 ms |
+
+Each mode starts at the beginning of its pattern when the system enters the
+corresponding state. Therefore `Boot`, `Idle`, and `Fault` turn the LED on
+immediately on entry, while `Running` turns it on and keeps it on. Reapplying
+the current state must not restart its pattern.
+
+`StatusLed::update()` must return immediately and must not call `HAL_Delay()`
+or use a busy-wait loop. Pattern phase is calculated from elapsed monotonic
+milliseconds and must remain correct when the 32-bit millisecond counter wraps.
+The output may change up to one main-loop iteration after a specified boundary.
+
+Before initialization, the LED output defaults to off. An unknown or invalid
+system state uses the `Fault` pattern; it must never silently leave the LED
+unchanged.
+
+### Acceptance Checks
+
+- verify every pattern at its phase boundaries with a fake clock and fake LED;
+- verify each pattern across a 32-bit millisecond-counter wrap;
+- verify that changing state restarts the new pattern at its first on phase;
+- verify that setting the same state does not restart the current pattern;
+- verify `Boot → Idle`, `Running → Idle`, and an injected transition into
+  `Fault`;
+- verify on the NUCLEO-F446RE that the four states are visually distinguishable.
 
 ### Result
 

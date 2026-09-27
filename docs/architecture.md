@@ -100,14 +100,15 @@ FreeRTOS will be considered only when the event loop becomes objectively insuffi
 | `Running` | A motion command is being executed |
 | `Fault` | A fault was detected and motors are disabled in hardware |
 
-Preliminary status LED patterns:
+The status LED provides four visually distinct patterns:
 
-- `Boot` — rapid blinking;
-- `Idle` — slow blinking;
+- `Boot` — 200 ms on / 200 ms off;
+- `Idle` — a 100 ms heartbeat every 2 seconds;
 - `Running` — continuously on;
-- `Fault` — a repeating sequence of short pulses.
+- `Fault` — three 100 ms flashes followed by a 1 second pause.
 
-The exact patterns will be finalized while implementing `StatusLed`.
+The exact phase sequence, transition behavior, and acceptance checks are the
+normative Stage 2 specification in [roadmap.md](roadmap.md#status-led-modes).
 
 ## 8. Safety Rules
 
