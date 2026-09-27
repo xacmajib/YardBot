@@ -43,7 +43,7 @@ void Robot::_update() noexcept {
     _updateInitialization(currentTimeMs);
 
     if (!_startupSucceeded) {
-      _systemController.setState(SystemState::Error);
+      _systemController.setState(SystemState::Failt);
     } else if (currentTimeMs - _bootStartedAtMs >= MIN_BOOT_DURATION_MS) {
       _systemController.setState(SystemState::Idle);
     }

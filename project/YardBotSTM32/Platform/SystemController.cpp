@@ -17,8 +17,8 @@ void LogSystemState(Platform::SystemState state,
   case Platform::SystemState::Running:
     diagnostics.logInfo("System is in Running state.");
     break;
-  case Platform::SystemState::Error:
-    diagnostics.logError("System is in Error state.");
+  case Platform::SystemState::Failt:
+    diagnostics.logError("System is in Failt state.");
     break;
   }
 }
@@ -40,27 +40,39 @@ void SystemController::setState(SystemState state) {
   }
   _currentState = state;
 
+  switch (_currentState) {
+  case SystemState::Boot:
+    _statusLedController.changeToggleIntervals(BOOT_LED_TOGGLE_INTERVAL_MS,
+                                               BOOT_LED_TOGGLE_INTERVAL_MS);
+    break;
+  case SystemState::Idle:
+    _statusLedController.changeToggleIntervals(IDLE_ON_LED_TOGGLE_INTERVAL_MS,
+                                               IDLE_OFF_LED_TOGGLE_INTERVAL_MS);
+    break;
+  case SystemState::Running:
+    _statusLedController.turnOn();
+    break;
+  case SystemState::Failt:
+    _statusLedController.changeToggleIntervals(
+        FAILT_ON_LED_TOGGLE_INTERVAL_MS, FAILT_OFF_LED_TOGGLE_INTERVAL_MS);
+    break;
+  case SystemState::Undefined:
+    _statusLedController.turnOff();
+    break;
+  }
+
   LogSystemState(state, _diagnostics);
 }
 
 void SystemController::update(std::uint32_t currentTimeMs) {
   // Implement state-specific behavior here
+  _statusLedController.update(currentTimeMs);
+
   switch (_currentState) {
   case SystemState::Boot:
-    // Handle boot state
-    _statusLedController.update(currentTimeMs, BOOT_LED_TOGGLE_INTERVAL_MS);
-    break;
   case SystemState::Idle:
-    // Handle idle state
-    _statusLedController.update(currentTimeMs, IDLE_LED_TOGGLE_INTERVAL_MS);
-    break;
   case SystemState::Running:
-    // Handle running state
-    //_statusLedController->update(currentTimeMs);
-    break;
-  case SystemState::Error:
-    // Handle error state
-    //_statusLedController->update(currentTimeMs);
+  case SystemState::Failt:
     break;
   default:
     break;
