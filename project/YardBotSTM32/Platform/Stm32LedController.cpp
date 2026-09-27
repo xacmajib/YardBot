@@ -8,37 +8,42 @@ namespace Platform {
 
 Stm32LedController::Stm32LedController()
     : _ledAdapter(new IOAdapter::DigitalOutputAdapter(STATUS_LED_GPIO_Port,
-                                                      STATUS_LED_Pin)),
-      _lastToggleTimeMs(0), _toggleIntervalMs(0), _isOn(false) {}
+                                                      STATUS_LED_Pin)) {
+  _ledAdapter->setLow();
+}
 
 Stm32LedController::~Stm32LedController() { delete _ledAdapter; }
 
-void Stm32LedController::turnOn() {
-  _ledAdapter->setHigh();
-  _isOn = true;
-}
-
-void Stm32LedController::turnOff() {
-  _ledAdapter->setLow();
-  _isOn = false;
-}
-
-void Stm32LedController::update(uint32_t nowMs, uint32_t intervalMs) {
-  _toggleIntervalMs = intervalMs;
-  if (nowMs - _lastToggleTimeMs >= _toggleIntervalMs) {
-    _toggle();
-    _lastToggleTimeMs = nowMs;
+void Stm32LedController::setMode(StatusLedMode mode, std::uint32_t nowMs) {
+  if (_hasMode && _mode == mode) {
+    return;
   }
+
+  _mode = mode;
+  _modeStartedAtMs = nowMs;
+  _hasMode = true;
+  _applyOutput(StatusLedPattern::outputIsOn(_mode, nowMs, _modeStartedAtMs));
 }
 
-void Stm32LedController::_toggle() {
-  if (_isOn) {
-    _ledAdapter->setLow();
-    _isOn = false;
-  } else {
+void Stm32LedController::update(std::uint32_t nowMs) {
+  if (!_hasMode) {
+    return;
+  }
+
+  _applyOutput(StatusLedPattern::outputIsOn(_mode, nowMs, _modeStartedAtMs));
+}
+
+void Stm32LedController::_applyOutput(bool turnOn) {
+  if (turnOn == _isOn) {
+    return;
+  }
+
+  if (turnOn) {
     _ledAdapter->setHigh();
-    _isOn = true;
+  } else {
+    _ledAdapter->setLow();
   }
+  _isOn = turnOn;
 }
 
 } // namespace Platform

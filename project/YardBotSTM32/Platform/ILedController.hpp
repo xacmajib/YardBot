@@ -2,17 +2,16 @@
 
 #include <cstdint>
 
-namespace Platform
-{
+#include "StatusLedPattern.hpp"
 
-class ILedController
-{
+namespace Platform {
+
+class ILedController {
 public:
-    virtual ~ILedController() = default;
+  virtual ~ILedController() = default;
 
-    virtual void turnOn() = 0;
-    virtual void turnOff() = 0;
-    virtual void update(std::uint32_t nowMs, std::uint32_t intervalMs) = 0;
+  virtual void setMode(StatusLedMode mode, std::uint32_t nowMs) = 0;
+  virtual void update(std::uint32_t nowMs) = 0;
 };
 
 } // namespace Platform

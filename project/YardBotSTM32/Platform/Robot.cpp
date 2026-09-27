@@ -18,7 +18,7 @@ void Robot::run() noexcept { _update(); }
 
 void Robot::initialize() noexcept {
   _bootStartedAtMs = _clock.milliseconds();
-  _systemController.setState(SystemState::Boot);
+  _systemController.setState(SystemState::Boot, _bootStartedAtMs);
   _startupSucceeded = _initializeComponents() && _runStartupChecks();
 }
 
@@ -43,9 +43,9 @@ void Robot::_update() noexcept {
     _updateInitialization(currentTimeMs);
 
     if (!_startupSucceeded) {
-      _systemController.setState(SystemState::Error);
+      _systemController.setState(SystemState::Fault, currentTimeMs);
     } else if (currentTimeMs - _bootStartedAtMs >= MIN_BOOT_DURATION_MS) {
-      _systemController.setState(SystemState::Idle);
+      _systemController.setState(SystemState::Idle, currentTimeMs);
     }
   }
   _systemController.update(currentTimeMs);

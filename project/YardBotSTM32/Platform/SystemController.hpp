@@ -11,20 +11,17 @@
 // and variables.
 namespace Platform {
 
-enum class SystemState { Undefined, Boot, Idle, Running, Error };
+enum class SystemState { Undefined, Boot, Idle, Running, Fault };
 
 class SystemController {
 public:
-  static constexpr std::uint32_t BOOT_LED_TOGGLE_INTERVAL_MS{200};
-  static constexpr std::uint32_t IDLE_LED_TOGGLE_INTERVAL_MS{1000};
-
   explicit SystemController(ILedController &statusLedController,
                             Telemetry::IDiagnostics &diagnostics,
                             SystemState initialState = SystemState::Undefined);
   ~SystemController() = default;
 
   void update(std::uint32_t currentTimeMs);
-  void setState(SystemState state);
+  void setState(SystemState state, std::uint32_t currentTimeMs);
   SystemState getState() const;
 
 private:
