@@ -2,6 +2,34 @@
 
 namespace {
 
+Platform::SystemState NormalizeSystemState(Platform::SystemState state) {
+  switch (state) {
+  case Platform::SystemState::Boot:
+  case Platform::SystemState::Idle:
+  case Platform::SystemState::Running:
+  case Platform::SystemState::Fault:
+    return state;
+  case Platform::SystemState::Undefined:
+  default:
+    return Platform::SystemState::Fault;
+  }
+}
+
+Platform::StatusLedMode LedModeFor(Platform::SystemState state) {
+  switch (state) {
+  case Platform::SystemState::Boot:
+    return Platform::StatusLedMode::Boot;
+  case Platform::SystemState::Idle:
+    return Platform::StatusLedMode::Idle;
+  case Platform::SystemState::Running:
+    return Platform::StatusLedMode::Running;
+  case Platform::SystemState::Fault:
+  case Platform::SystemState::Undefined:
+  default:
+    return Platform::StatusLedMode::Fault;
+  }
+}
+
 void LogSystemState(Platform::SystemState state,
                     Platform::Telemetry::IDiagnostics &diagnostics) {
   switch (state) {
@@ -17,8 +45,8 @@ void LogSystemState(Platform::SystemState state,
   case Platform::SystemState::Running:
     diagnostics.logInfo("System is in Running state.");
     break;
-  case Platform::SystemState::Failt:
-    diagnostics.logError("System is in Failt state.");
+  case Platform::SystemState::Fault:
+    diagnostics.logError("System is in Fault state.");
     break;
   }
 }
@@ -30,52 +58,27 @@ SystemController::SystemController(ILedController &statusLedController,
                                    Telemetry::IDiagnostics &diagnostics,
                                    SystemState initialState)
     : _statusLedController(statusLedController), _diagnostics(diagnostics),
-      _currentState(initialState) {}
+      _currentState(SystemState::Undefined) {
+  if (initialState != SystemState::Undefined) {
+    setState(initialState, 0);
+  }
+}
 
 SystemState SystemController::getState() const { return _currentState; }
 
-void SystemController::setState(SystemState state) {
-  if (_currentState == state) {
+void SystemController::setState(SystemState state,
+                                std::uint32_t currentTimeMs) {
+  const SystemState normalizedState = NormalizeSystemState(state);
+  if (_currentState == normalizedState) {
     return; // No state change, do nothing
   }
-  _currentState = state;
 
-  switch (_currentState) {
-  case SystemState::Boot:
-    _statusLedController.changeToggleIntervals(BOOT_LED_TOGGLE_INTERVAL_MS,
-                                               BOOT_LED_TOGGLE_INTERVAL_MS);
-    break;
-  case SystemState::Idle:
-    _statusLedController.changeToggleIntervals(IDLE_ON_LED_TOGGLE_INTERVAL_MS,
-                                               IDLE_OFF_LED_TOGGLE_INTERVAL_MS);
-    break;
-  case SystemState::Running:
-    _statusLedController.turnOn();
-    break;
-  case SystemState::Failt:
-    _statusLedController.changeToggleIntervals(
-        FAILT_ON_LED_TOGGLE_INTERVAL_MS, FAILT_OFF_LED_TOGGLE_INTERVAL_MS);
-    break;
-  case SystemState::Undefined:
-    _statusLedController.turnOff();
-    break;
-  }
-
-  LogSystemState(state, _diagnostics);
+  _currentState = normalizedState;
+  _statusLedController.setMode(LedModeFor(_currentState), currentTimeMs);
+  LogSystemState(_currentState, _diagnostics);
 }
 
 void SystemController::update(std::uint32_t currentTimeMs) {
-  // Implement state-specific behavior here
   _statusLedController.update(currentTimeMs);
-
-  switch (_currentState) {
-  case SystemState::Boot:
-  case SystemState::Idle:
-  case SystemState::Running:
-  case SystemState::Failt:
-    break;
-  default:
-    break;
-  }
 }
 } // namespace Platform

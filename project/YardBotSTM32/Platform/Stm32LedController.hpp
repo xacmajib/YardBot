@@ -13,31 +13,21 @@ class DigitalOutputAdapter;
 // Idle: 100 ms heartbeat every 2 seconds
 // Running: continuously on
 // Fault: three 100 ms flashes, then a 1-second pause
-
 class Stm32LedController : public ILedController {
 public:
   Stm32LedController();
-  virtual ~Stm32LedController();
+  ~Stm32LedController() override;
 
-  void turnOn() override;
-  void turnOff() override;
-
-  // we will pass HAL_GetTick()
+  void setMode(StatusLedMode mode, std::uint32_t nowMs) override;
   void update(std::uint32_t nowMs) override;
 
-  void changeToggleIntervals(std::uint32_t intervalOnMs,
-                             std::uint32_t intervalOffMs) override;
-
-protected:
-  void _toggle();
-
 private:
+  void _applyOutput(bool turnOn);
+
   IOAdapter::DigitalOutputAdapter *_ledAdapter;
-
-  std::uint32_t _lastToggleTimeMs{0};
-  std::uint32_t _toggleOnIntervalMs{0};
-  std::uint32_t _toggleOffIntervalMs{0};
-
+  StatusLedMode _mode{StatusLedMode::Fault};
+  std::uint32_t _modeStartedAtMs{0};
+  bool _hasMode{false};
   bool _isOn{false};
 };
 
