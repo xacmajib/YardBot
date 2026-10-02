@@ -20,6 +20,7 @@ A camera, Raspberry Pi, Wi-Fi, ROS 2, and additional controllers are intentional
 - [YardBot v0.1 Architecture](docs/architecture.md)
 - [YardBot v0.1 Hardware Foundation](docs/hardware.md)
 - [YardBot v0.1 Development Roadmap](docs/roadmap.md)
+- [Flashing Firmware to the NUCLEO-F446RE](docs/flashing.md)
 - [Microcontroller Learning Guides](docs/learning/README.md)
 
 ## Current Status
