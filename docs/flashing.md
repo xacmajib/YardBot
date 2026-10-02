@@ -15,6 +15,23 @@ required.
   on `PATH`. The project's toolchain expects `arm-none-eabi-gcc` and
   `arm-none-eabi-g++`.
 
+### Tool versions
+
+The project bundle configuration in
+`project/YardBotSTM32/.settings/bundles.store.json` selects:
+
+| Tool | Project bundle version |
+|---|---|
+| CMake | `4.3.1+st.1` |
+| Ninja | `1.13.2+st.1` |
+| GNU tools for STM32 | `14.3.1+st.2` |
+| ST Arm clangd (editor support) | `21.1.0+st.2` |
+
+STM32CubeProgrammer **2.23.0** was used for the documented flashing procedure.
+CMake **3.22 or later** is required by the project. Use the selected bundles
+when reproducing the development setup; editor support is separate from the
+compiler used to build the firmware.
+
 ## 1. Open the repository and select the tools
 
 Replace the placeholder paths with the locations on your computer. The executable
@@ -109,3 +126,24 @@ busy, close any active debugging session before retrying.
 These flashing commands were verified on a NUCLEO-F446RE using
 STM32CubeProgrammer 2.23.0. The flash address agrees with the project's
 `STM32F446xx_FLASH.ld` linker script.
+
+## 6. Verify startup and debugging
+
+On reset, the current application enters `Boot` for at least 500 ms and then
+enters `Idle` after successful initialization. Boot uses 200 ms on / 200 ms off;
+Idle uses a 100 ms heartbeat every two seconds. The current component
+initialization and startup-check functions are placeholders returning success;
+this does not validate motors or sensors.
+
+The RESET button restarts the existing firmware without erasing Flash or
+restoring a factory program. If USB is the only power source, reconnecting it
+also starts the flashed program from initialization. Do not interrupt flashing
+by disconnecting USB.
+
+- Follow [Debugging the C++ Firmware](debugging.md) to verify a C++ breakpoint.
+- Follow [Reading Diagnostics through the COM Port](serial-console.md) to read
+  the Boot and Idle messages with `scripts/connect.ps1`.
+
+Build without new warnings, verify the flash download, hit and resume a C++
+breakpoint, and observe both startup messages before treating the bootstrap
+checks as complete. Full Running/Fault validation belongs to Story #3.
