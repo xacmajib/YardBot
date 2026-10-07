@@ -1,10 +1,175 @@
 'use strict';
-const scenarios={patrol:{title:'Познакомиться с двором',description:'Пройти маршрут, осмотреть участок и собрать короткий отчёт.',time:'Дневной обход',events:['У дома: проход свободен','У дорожки: обнаружена ветка','Сад: осмотр завершён','Ворота: закрыты'],done:'Обход завершён · 1 находка'},objects:{title:'Найти то, что осталось во дворе',description:'Осмотреть участок и отметить предметы, которые стоит убрать человеку.',time:'Поиск предметов',events:['У дорожки: найдена игрушка','Под деревом: упавшее яблоко','На газоне: следы питомца','У ворот: обнаружена ветка'],done:'Поиск завершён · 4 находки'},night:{title:'Проверить двор перед сном',description:'Обойти контрольные точки и проверить, закрыты ли ворота.',time:'Ночной патруль',events:['У дома: проход свободен','Дорожка: препятствий нет','Сад: контрольная точка пройдена','Ворота открыты — пример уведомления'],done:'Обход завершён · ворота открыты'}};
-const stages=[{label:'V0.1 / ФУНДАМЕНТ',title:'Научиться уверенно двигаться.',description:'Один STM32 управляет моторами, считывает энкодеры и базовые датчики. Понятная основа, на которой можно учиться и постепенно строить более сложное поведение.',features:['Управление моторами и скоростью','Обратная связь от энкодеров','Базовые датчики и индикация','Прошивка на C++ для NUCLEO-F446RE'],result:'Результат этапа: управляемая мобильная платформа.'},{label:'ЭТАП 02 / ВОСПРИЯТИЕ',title:'Увидеть больше, чем препятствие.',description:'Добавить камеру и отдельный вычислительный модуль. Экспериментировать с распознаванием объектов во дворе и передачей результатов по Wi-Fi.',features:['Камера и обработка изображений','Распознавание игрушек, веток и яблок','Эксперименты с обнаружением следов питомцев','Wi-Fi и просмотр результатов обхода'],result:'Цель этапа: робот замечает объекты и показывает находки человеку.'},{label:'ЭТАП 03 / НАВИГАЦИЯ',title:'Понимать, где он находится.',description:'Перейти от отдельных движений к осмысленным маршрутам. Исследовать ROS 2, построение карты и определение положения робота на участке.',features:['Карта участка и оценка положения','Планирование маршрутов обхода','Объезд обнаруженных препятствий','Находки на карте и дневной отчёт'],result:'Цель этапа: повторяемые обходы двора с привязкой событий к месту.'},{label:'ЭТАП 04 / ПАТРУЛИРОВАНИЕ',title:'Присматривать, пока дома спят.',description:'Объединить движение, восприятие и навигацию в сценарий ночного патруля. Надёжность проверять постепенно в реальных условиях двора.',features:['Запланированные ночные выезды','Проверка открытых и закрытых ворот','Уведомления о событиях на телефон','Эксперименты с датчиком дождя и голосом'],result:'Большая цель: полезный домашний помощник, которому можно поручить обход.'}];
-const $=id=>document.getElementById(id);let scenario='patrol',running=false,elapsed=0,lastTime=null,frame=null,found=0;const duration=20000;const route=$('route');const total=route.getTotalLength();const points=[{x:153,y:348},{x:225,y:273},{x:374,y:218},{x:550,y:207},{x:605,y:369},{x:345,y:383},{x:153,y:348}];let distance=0;const thresholds=[];for(let i=1;i<points.length;i++){distance+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(i<=4)thresholds.push(distance/total);}
-function update(){const ratio=Math.min(elapsed/duration,1);const pos=route.getPointAtLength(total*ratio);$('robot-position').setAttribute('transform',`translate(${pos.x} ${pos.y})`);$('mission-progress').value=ratio*100;$('progress-value').textContent=Math.round(ratio*100)+'%';while(found<4&&ratio>=thresholds[found]){if(found===0)$('mission-events').replaceChildren();const row=document.createElement('div');row.className='event';const number=document.createElement('span');number.className='event-number';number.textContent=found+1;const label=document.createElement('span');label.textContent=scenarios[scenario].events[found];row.append(number,label);$('mission-events').append(row);$('marker-'+found).classList.add('found');found++;}$('point-count').textContent=`${found} / 4 точки`;}
-function tick(now){if(!running)return;if(lastTime!==null)elapsed+=Math.min(now-lastTime,100);lastTime=now;update();if(elapsed>=duration){running=false;lastTime=null;$('mission-state').textContent='Завершено';$('mission-heading').textContent=scenarios[scenario].done;$('play-button').innerHTML='Повторить обход <span>↺</span>';return;}frame=requestAnimationFrame(tick);}
-function reset(){running=false;cancelAnimationFrame(frame);lastTime=null;elapsed=0;found=0;$('mission-state').textContent='Готов к старту';$('mission-heading').textContent=scenarios[scenario].title;$('mission-description').textContent=scenarios[scenario].description;$('map-time').textContent=scenarios[scenario].time;$('play-button').innerHTML='Начать обход <span>▷</span>';$('mission-events').innerHTML='<div class="event-empty"><span>↗</span><p>Всё начинается<br>с первого движения.</p></div>';document.querySelectorAll('.map-marker').forEach(m=>m.classList.remove('found'));document.querySelector('.map-panel').classList.toggle('night',scenario==='night');update();}
-$('play-button').addEventListener('click',()=>{if(running){running=false;lastTime=null;cancelAnimationFrame(frame);$('mission-state').textContent='На паузе';$('play-button').innerHTML='Продолжить <span>▷</span>';return;}if(elapsed>=duration)reset();running=true;lastTime=null;$('mission-state').textContent='Выполняется';$('play-button').innerHTML='Приостановить <span>Ⅱ</span>';frame=requestAnimationFrame(tick);});$('reset-button').addEventListener('click',reset);
-document.querySelectorAll('.scenario').forEach(button=>button.addEventListener('click',()=>{scenario=button.dataset.scenario;document.querySelectorAll('.scenario').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});reset();}));
-const tabs=[...document.querySelectorAll('.stage-tab')];function selectStage(index,focus=false){tabs.forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});const s=stages[index];$('stage-label').textContent=s.label;$('stage-title').textContent=s.title;$('stage-description').textContent=s.description;$('stage-result').textContent=s.result;$('stage-features').replaceChildren(...s.features.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));$('stage-panel').setAttribute('aria-labelledby','stage-tab-'+index);if(focus)tabs[index].focus();}tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectStage(i));tab.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;else if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=tabs.length-1;else return;e.preventDefault();selectStage(next,true);});});
+const $ = id => document.getElementById(id);
+const languageButtons = [...document.querySelectorAll('[data-language]')];
+let language = 'en';
+try {
+  const saved = localStorage.getItem('yardbot-language');
+  if (Object.hasOwn(translations, saved)) language = saved;
+} catch { /* Language switching works when browser storage is unavailable. */ }
+const t = key => translations[language][key];
+let scenario = 'patrol', stage = 0, running = false, started = false;
+let elapsed = 0, lastTime = null, frame = null, found = 0;
+const duration = 20000;
+const route = $('route');
+const total = route.getTotalLength();
+const points = [{x:153,y:348},{x:225,y:273},{x:374,y:218},{x:550,y:207},{x:605,y:369},{x:345,y:383},{x:153,y:348}];
+let distance = 0;
+const thresholds = [];
+for (let i = 1; i < points.length; i++) {
+  distance += Math.hypot(points[i].x - points[i-1].x, points[i].y - points[i-1].y);
+  if (i <= 4) thresholds.push(distance / total);
+}
+
+function renderEvents() {
+  if (found === 0) {
+    $('mission-events').innerHTML = `<div class="event-empty"><span>↗</span><p>${t('mission.empty')}</p></div>`;
+    return;
+  }
+  $('mission-events').replaceChildren(...t('scenarios')[scenario].events.slice(0, found).map((text, index) => {
+    const row = document.createElement('div');
+    row.className = 'event';
+    const number = document.createElement('span');
+    number.className = 'event-number';
+    number.textContent = index + 1;
+    const label = document.createElement('span');
+    label.textContent = text;
+    row.append(number, label);
+    return row;
+  }));
+}
+
+function renderMission() {
+  const mission = t('scenarios')[scenario];
+  const complete = elapsed >= duration;
+  const state = complete ? 'done' : running ? 'running' : started ? 'paused' : 'ready';
+  const action = complete ? 'repeat' : running ? 'pause' : started ? 'resume' : 'start';
+  $('mission-state').textContent = t('mission.' + state);
+  $('mission-heading').textContent = complete ? mission.done : mission.title;
+  $('mission-description').textContent = mission.description;
+  $('map-time').textContent = mission.time;
+  $('play-button').innerHTML = `${t('mission.' + action)} <span>${complete ? '↺' : running ? 'Ⅱ' : '▷'}</span>`;
+  $('point-count').textContent = `${found} / 4 ${t('mission.points')}`;
+}
+
+function applyLanguage(next) {
+  if (!Object.hasOwn(translations, next)) return;
+  language = next;
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-i18n]').forEach(element => { element.innerHTML = t(element.dataset.i18n); });
+  for (const attribute of ['aria-label', 'alt', 'title', 'content']) {
+    document.querySelectorAll(`[data-i18n-${attribute}]`).forEach(element => {
+      element.setAttribute(attribute, t(element.getAttribute(`data-i18n-${attribute}`)));
+    });
+  }
+  languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+  renderMission();
+  renderEvents();
+  selectStage(stage);
+  try { localStorage.setItem('yardbot-language', language); } catch { /* Optional preference storage. */ }
+}
+
+function update() {
+  const ratio = Math.min(elapsed / duration, 1);
+  const pos = route.getPointAtLength(total * ratio);
+  $('robot-position').setAttribute('transform', `translate(${pos.x} ${pos.y})`);
+  $('mission-progress').value = ratio * 100;
+  $('progress-value').textContent = Math.round(ratio * 100) + '%';
+  const previous = found;
+  while (found < 4 && ratio >= thresholds[found]) {
+    $('marker-' + found).classList.add('found');
+    found++;
+  }
+  if (previous !== found) renderEvents();
+  $('point-count').textContent = `${found} / 4 ${t('mission.points')}`;
+}
+
+function tick(now) {
+  if (!running) return;
+  if (lastTime !== null) elapsed += Math.min(now - lastTime, 100);
+  lastTime = now;
+  update();
+  if (elapsed >= duration) {
+    running = false;
+    lastTime = null;
+    renderMission();
+    return;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function reset() {
+  running = false;
+  started = false;
+  cancelAnimationFrame(frame);
+  lastTime = null;
+  elapsed = 0;
+  found = 0;
+  document.querySelectorAll('.map-marker').forEach(marker => marker.classList.remove('found'));
+  document.querySelector('.map-panel').classList.toggle('night', scenario === 'night');
+  renderMission();
+  renderEvents();
+  update();
+}
+
+$('play-button').addEventListener('click', () => {
+  if (running) {
+    running = false;
+    lastTime = null;
+    cancelAnimationFrame(frame);
+    renderMission();
+    return;
+  }
+  if (elapsed >= duration) reset();
+  started = true;
+  running = true;
+  lastTime = null;
+  renderMission();
+  frame = requestAnimationFrame(tick);
+});
+$('reset-button').addEventListener('click', reset);
+document.querySelectorAll('.scenario').forEach(button => button.addEventListener('click', () => {
+  scenario = button.dataset.scenario;
+  document.querySelectorAll('.scenario').forEach(other => {
+    const active = other === button;
+    other.classList.toggle('active', active);
+    other.setAttribute('aria-pressed', String(active));
+  });
+  reset();
+}));
+
+const tabs = [...document.querySelectorAll('.stage-tab')];
+function selectStage(index, focus = false) {
+  stage = index;
+  tabs.forEach((tab, i) => {
+    tab.classList.toggle('active', i === index);
+    tab.setAttribute('aria-selected', String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+  });
+  const selected = t('stages')[index];
+  $('stage-label').textContent = selected.label;
+  $('stage-title').textContent = selected.title;
+  $('stage-description').textContent = selected.description;
+  $('stage-result').textContent = selected.result;
+  $('stage-features').replaceChildren(...selected.features.map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  $('stage-panel').setAttribute('aria-labelledby', 'stage-tab-' + index);
+  if (focus) tabs[index].focus();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => selectStage(i));
+  tab.addEventListener('keydown', event => {
+    let next;
+    if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (i + tabs.length - 1) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    selectStage(next, true);
+  });
+});
+languageButtons.forEach(button => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
+applyLanguage(language);
