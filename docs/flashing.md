@@ -5,6 +5,53 @@ over the board's onboard ST-LINK connection. All commands use repository-relativ
 paths or placeholders; no machine-specific paths or device serial numbers are
 required.
 
+## One-command flashing
+
+From the repository root, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\flash.ps1
+```
+
+The script configures and builds Debug, creates the `.bin`, discovers the
+NUCLEO-F446RE, then flashes, verifies, and resets it. It resolves paths relative
+to the script, so it also works when invoked from another directory. Tool
+discovery checks `PATH`, the project's selected STM32Cube bundles, then other
+installed versions under the current user's STM32Cube bundle directory.
+
+Useful options (run in PowerShell from the repository root):
+
+```powershell
+.\scripts\flash.ps1 -BuildOnly               # Build and create the binary without accessing the board.
+.\scripts\flash.ps1 -SkipBuild               # Convert and flash the existing ELF.
+.\scripts\flash.ps1 -Configuration Release   # Build and flash Release.
+.\scripts\flash.ps1 -ListProbes              # List ST-LINK probes without building or flashing.
+.\scripts\flash.ps1 -Serial '<ST-LINK-serial>'
+.\scripts\flash.ps1 -DryRun                  # Print commands without building or accessing hardware.
+```
+
+`-SkipBuild` assumes the existing ELF is the firmware you intend to flash. With
+multiple probes connected, select one using `-Serial`; the script refuses an
+ambiguous selection or a board that does not identify as NUCLEO-F446RE.
+`-DryRun` still resolves the installed tools, so it requires those tools to exist.
+
+For installations outside `PATH` and the STM32Cube bundle directory, supply
+explicit paths:
+
+```powershell
+.\scripts\flash.ps1 `
+    -CMakePath 'C:\tools\cmake\bin\cmake.exe' `
+    -NinjaPath 'C:\tools\ninja\ninja.exe' `
+    -ToolchainDirectory 'C:\tools\arm\bin' `
+    -ProgrammerPath 'C:\tools\programmer\bin\STM32_Programmer_CLI.exe'
+```
+
+`-ToolchainDirectory` is the directory containing `arm-none-eabi-gcc.exe`,
+`arm-none-eabi-g++.exe`, and `arm-none-eabi-objcopy.exe`. The script temporarily
+adds tool directories to its process's `PATH` and restores it when finished.
+The execution-policy override in the first command applies only to that
+PowerShell process. The manual commands follow below.
+
 ## Prerequisites
 
 - Connect the NUCLEO-F446RE through its **ST-LINK USB port** with a data-capable
