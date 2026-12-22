@@ -21,10 +21,13 @@ A camera, Raspberry Pi, Wi-Fi, ROS 2, and additional controllers are intentional
 - [YardBot v0.1 Hardware Foundation](docs/hardware.md)
 - [YardBot v0.1 Development Roadmap](docs/roadmap.md)
 - [Microcontroller Learning Guides](docs/learning/README.md)
+- [Current project status and implementation handoff](docs/project_status.md)
+- [Architecture Decision Records](docs/decisions/README.md)
+- [AI collaboration instructions](AGENTS.md)
 
 ## Current Status
 
-The v0.1 architecture, development roadmap, and researched hardware baseline are documented. The hardware guide selects a small two-wheel plate chassis, encoder motors, drivers, and sensors, with preliminary power wiring and a NUCLEO-F446RE pin map. Purchasing gates, a proposed motor-power architecture refinement, and physical validation remain open; no hardware compatibility has yet been bench-verified.
+See [project status](docs/project_status.md) for current implementation progress, verification evidence, open decisions and the next task. The hardware guide documents the selected mechanical and electrical baseline; purchasing gates and physical validation remain open.
 
 ## Planned Versions
 
